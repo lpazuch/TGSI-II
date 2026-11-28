@@ -1,0 +1,4 @@
+processador: Apple M2
+nucleos: 8
+memoria_bytes: 8589934592
+registrado em: 2026-11-28 (mesma maquina da execucao de 27/11)
