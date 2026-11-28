@@ -376,6 +376,8 @@ precisar reexecutar o pipeline.
 ---
 ## 9. Protocolo de atualização uniforme no holdout (item 18 — 11/10/2026)
 
+> **Histórico:** os números desta seção são da base anterior às correções de 24–26/11/2026 (com abr/2026 e sem a regra de disponibilidade). Os resultados definitivos estão na §15.
+
 **Problema:** após o item 12, os três modelos previam com o mesmo horizonte
 (1 passo), mas com protocolos diferentes:
 
@@ -437,6 +439,8 @@ riscos de vazamento associados às fontes e datas efetivas de publicação.
 ---
 ## 10. Seleção de variáveis e ablação (12/11/2026)
 
+> **Histórico:** os números desta seção são da base anterior às correções de 24–26/11/2026 (com abr/2026 e sem a regra de disponibilidade). Os resultados definitivos estão na §15.
+
 **Objetivo:** identificar as variáveis **efetivamente relevantes** para Random
 Forest e XGBoost e medir a contribuição de cada uma (ablação) — pendência
 registrada desde o TGSI I.
@@ -496,6 +500,8 @@ numérica entre execuções (§9), irrelevante diante das magnitudes acima.
 ---
 ## 11. Teste de Diebold-Mariano (14/11/2026)
 
+> **Histórico:** os números desta seção são da base anterior às correções de 24–26/11/2026 (com abr/2026 e sem a regra de disponibilidade). Os resultados definitivos estão na §15.
+
 **Objetivo:** verificar se as diferenças de erro entre os modelos são
 estatisticamente significativas (pendência registrada no TGSI I).
 
@@ -548,6 +554,8 @@ configurações mais leves da análise de choque (RF 200 árvores/prof. 6; XGB
 
 ---
 ## 12. Revisão final: escolha do ARIMA sem o holdout (16/11/2026)
+
+> **Histórico:** os números desta seção são da base anterior às correções de 24–26/11/2026 (com abr/2026 e sem a regra de disponibilidade). Os resultados definitivos estão na §15.
 
 **Problema apontado na revisão:** a comparação de especificações do ARIMA
 treinava até abr/2024 e media o MAE em mai/2024 → abr/2026 — janela que
@@ -839,6 +847,16 @@ precipitação comparáveis entre meses.
 | MODIS MOD13Q1 (NDVI) | **composição de 16 dias**, data = início | **16 dias após o fim da composição** | não há valor oficial de latência para o MOD13Q1.061. O suporte do LP DAAC informa, em fórum, ~2 a 3 dias após o fim da composição, e há relato de atraso maior que 5 dias. Adotou-se uma composição inteira de folga |
 | Brent mensal do Banco Mundial (fallback, não usado nesta base) | mês | 1 mês | publicado no início do mês seguinte |
 
+**Natureza das latências (REV-01, 27/11/2026):** as latências da tabela são
+**estimativas de disponibilidade** com folga, e não limites máximos
+historicamente comprovados para cada origem. A avaliação, portanto, **não é
+uma reconstrução exata** da informação disponível em tempo real em cada
+origem de previsão. Isso fica registrado no artigo e deve ser apresentado
+na defesa. O comentário em `availability.py` que chama as latências de
+"limites conservadores" deve ser lido nesse sentido: o código não foi
+alterado depois do commit de aprovação, para manter a execução definitiva
+rastreável.
+
 **Efeito no NDVI:** a composição iniciada em 22/03 cobre até 06/04 e fica
 disponível em 22/04. Antes, ela entrava em março, ou seja, na previsão de
 abril, que é o próprio mês-alvo. Agora entra em abril, na previsão de maio.
@@ -1052,3 +1070,193 @@ experimentos. A tag `tgsi-ii-final` só será criada depois da aprovação.
 Organizadas em `docs/verification_evidence/`; o inventário está no
 [`README.md`](verification_evidence/README.md) da pasta, com o que existe e
 o que não está mais disponível.
+
+---
+## 15. Execução definitiva (27/11/2026)
+
+Autorizada pelo orientador em 27/11/2026, depois da conferência do commit de
+aprovação metodológica. Protocolo, hiperparâmetros, sementes e base
+**congelados**: nenhum ajuste foi feito com base nos resultados. Nenhum erro
+de implementação foi encontrado durante a execução.
+
+### 15.1. Rastreabilidade
+
+| Item | Valor |
+|---|---|
+| Commit do código executado (aprovação metodológica, REV-09) | `2a6d8f9f566ba3ea0db7754b5ae78a42af8cd48b` (árvore limpa, 0 alterações) |
+| Base | `data/processed/features_monthly_modeling.csv`, 239 linhas × 60 colunas, SHA-256 `a686e62b07f1a507ee4fa3b53c1057c940e965c8838c941ccc855d6c27c0df2a` (reconstruída do zero antes da execução; hash igual ao aprovado) |
+| Comandos | `PYTHONPATH=src python scripts/build_dataset.py`; `PYTHONPATH=src python -m pytest -v`; `PYTHONWARNINGS=default PYTHONPATH=src python -u scripts/run_experiments.py` |
+| Testes | 47 aprovados antes da execução |
+| Início / fim | 27/11/2026 18:20:52 → 18:29:11 (−03), código de saída 0 |
+| Avisos e convergência | o log não registra avisos (`warning`), erros nem falhas de convergência, mesmo com `PYTHONWARNINGS=default` |
+| Ambiente | Python 3.12.6, numpy 2.4.4, pandas 3.0.2, scikit-learn 1.8.0, scipy 1.17.1, statsmodels 0.14.6, xgboost 3.2.0; macOS 26.5, Darwin 25.5.0 arm64 |
+| Reprodução no mesmo ambiente | `holdout_12m.py` reexecutado em seguida: previsões idênticas (diferença máxima 0,0) |
+| Evidências | `docs/verification_evidence/2026-11-27_execucao_definitiva/` (resultados, figuras, logs, manifesto, ambiente e hashes) |
+| Commit que incorpora os resultados e o artigo | o commit seguinte ao `2a6d8f9` nesta branch (REV-09) |
+
+Hiperparâmetros e sementes (inalterados):
+- **Holdout e ablação:** RF com 400 árvores, `max_depth=8`,
+  `min_samples_leaf=2`, `random_state=42`, `n_jobs=-1`; XGB com 300 árvores,
+  `max_depth=3`, `learning_rate=0.03`, `subsample=0.9`,
+  `colsample_bytree=0.8`, `random_state=42`.
+- **Walk-forward de choque:** RF com 200 árvores, `max_depth=6`,
+  `min_samples_leaf=2`; XGB com 200 árvores, `max_depth=3`,
+  `learning_rate=0.05`, `subsample=0.9`, `colsample_bytree=0.8`; ambos com
+  `random_state=42` e treino mínimo de 24 meses.
+- **Ablação:** 30 permutações, semente 42.
+
+A amostra longa aparece como `walkforward_216` em `dm_results.csv`. É o nome
+antigo do recorte, mantido para não alterar o código congelado, e ela tem
+**n = 215**.
+
+### 15.2. Holdout (12 origens; alvos abr/2025 → mar/2026; treino de 227 a 238 linhas)
+
+| Modelo | MAE | RMSE | MAPE (%) | R² |
+|---|---|---|---|---|
+| Random Forest | **2,667** | 4,093 | **2,014** | 0,227 |
+| XGBoost | 2,763 | 4,036 | 2,091 | 0,248 |
+| ARIMA(1,1,0) | 2,790 | **3,984** | 2,085 | **0,268** |
+| Persistência | 2,975 | 3,984 | 2,228 | 0,268 |
+
+- A classificação por MAE **inverte** a da base anterior (§9), em que o
+  ARIMA liderava e as árvores ficavam atrás da persistência.
+- No RMSE e no R², ARIMA e persistência continuam à frente.
+- As diferenças de MAE são pequenas: o RF fica 0,12 R$/saca abaixo do ARIMA
+  (4,4%).
+
+### 15.3. ARIMA (seleção e resíduos; apenas a série de preço)
+
+- **Janelas:** treino abr/2006 → mar/2023 (204 observações); validação
+  abr/2023 → mar/2025 (24 meses).
+- **AIC no treino:** (0,1,1) 1176,87; (1,1,0) 1177,00; (1,1,1) 1178,73;
+  (2,1,0) 1178,84; (2,1,1) 1180,61.
+- **MAE de validação:** 4,335 a 4,437, com o (1,1,0) no valor mais alto;
+  persistência 5,145.
+- **Escolha:** mantido o (1,1,0), conforme o REV-05.
+- **Ljung-Box do (1,1,0):** p = 0,091, 0,036, 0,003 e 0,008 nos lags 6, 12,
+  18 e 24. Nas alternativas, o lag 12 não rejeita (p de 0,057 a 0,082), e os
+  lags 18 e 24 rejeitam.
+- **ACF** fora da banda (±0,138): lags 6 (0,19), 7 (−0,15) e 16 (0,21).
+- **Sensibilidade** (projeção de 24 meses, abr/2024 → mar/2026): MAE de
+  12,305 (180 meses) a 12,645 (48 meses), variação de 2,8%. Esse valor é maior
+  que o anterior (7,45 a 7,75) porque a janela de teste passou a terminar em
+  mar/2026.
+
+### 15.4. Walk-forward de choque (215 previsões, alvos mai/2008 → mar/2026)
+
+MAE (R$/saca):
+
+| Modelo | Pré-choque (n = 140) | Choque 2020–2022 (n = 36) | Pós-choque (n = 39) | Total |
+|---|---|---|---|---|
+| ARIMA(1,1,0) | 2,448 | 6,236 | 4,012 | 3,366 |
+| Persistência | 2,545 | 6,271 | 4,592 | 3,540 |
+| Random Forest | 3,644 | 15,128 | 5,695 | 5,939 |
+| XGBoost | 3,408 | 18,220 | 6,121 | 6,380 |
+
+Razão choque/pré-choque: ARIMA 2,5; persistência 2,5; RF 4,2; XGB 5,3.
+
+### 15.5. Diebold-Mariano (perda absoluta; DM* com HLN e p-valor)
+
+| Par (A vs. B) | Holdout 12 | Amostra longa 215 |
+|---|---|---|
+| ARIMA vs. persistência | −0,54 (0,603) | −1,67 (0,097) |
+| ARIMA vs. RF | 0,13 (0,900) | −5,97 (< 0,001) |
+| ARIMA vs. XGB | 0,04 (0,971) | −6,05 (< 0,001) |
+| Persistência vs. RF | 0,42 (0,683) | −6,04 (< 0,001) |
+| Persistência vs. XGB | 0,43 (0,677) | −5,87 (< 0,001) |
+| RF vs. XGB | −0,25 (0,805) | −1,62 (0,106) |
+
+- **Holdout:** nenhuma diferença é significativa (p ≥ 0,60; com Newey-West,
+  p ≥ 0,41). Isso **não demonstra equivalência**: com 12 previsões, não há
+  evidência suficiente para rejeitar a igualdade.
+- **Amostra longa:** os quatro pares univariado × árvore são significativos.
+  Com Newey-West, p ≤ 0,0009, e todos resistem a Bonferroni
+  (α = 0,05/6 ≈ 0,0083). ARIMA × persistência (NW 0,091) e RF × XGB
+  (NW 0,295) não são significativos.
+- **Perda quadrática:** os quatro pares univariado × árvore são
+  significativos individualmente. Com Newey-West **e** Bonferroni, três
+  resistem; persistência × XGB não resiste (p NW = 0,0087).
+- **Recortes:**
+  - pré-choque e choque: univariados × árvores significativos e robustos a
+    Bonferroni;
+  - choque: RF × XGB tem p = 0,026 (NW 0,13), que não resiste a Bonferroni;
+  - pós-choque: ARIMA × persistência (p = 0,037; NW 0,018), ARIMA × XGB
+    (0,019) e persistência × XGB (0,030) são significativos a 5%
+    individualmente, mas nenhum resiste a Bonferroni.
+- **Independência:** o holdout e a amostra longa se **sobrepõem no tempo**
+  (os 12 meses-alvo do holdout estão entre os 215) e não são evidências
+  estatísticas independentes. A correção de Bonferroni foi aplicada dentro de
+  cada amostra, não entre elas.
+
+### 15.6. Seleção de variáveis e ablação
+
+**Seleção** (validação abr/2019 → mar/2021):
+- **Variáveis selecionadas:** os dois modelos selecionam **preço R$ e
+  câmbio**:
+  - RF: ΔMAE 0,529 e 0,068;
+  - XGB: ΔMAE 0,930 e 0,089.
+- **Mudança em relação à base anterior:** lá, o XGB selecionava preço e
+  calendário.
+- **Clima e sensoriamento remoto:** nenhuma variável foi selecionada. Para
+  NDVI, umidade relativa e temperatura mínima, a permutação reduziu o erro
+  nos dois modelos.
+- **MAE de base na validação:** 31,3 (RF) e 30,3 (XGB).
+
+**Ablação** (MAE em R$/saca):
+
+| Configuração (nº colunas) | RF 12m | RF 60m | XGB 12m | XGB 60m |
+|---|---|---|---|---|
+| todas (54) | 2,667 | 8,004 | 2,763 | 10,649 |
+| relevantes: preço R$ + câmbio (7) | 3,287 | 7,659 | 3,782 | 9,774 |
+| relevantes sem preço R$ (6) | 11,113 | 19,114 | 15,862 | 24,012 |
+| relevantes sem câmbio (1) | 3,798 | 6,308 | 3,199 | 6,347 |
+| *ref.* ARIMA(1,1,0) | 2,790 | 4,478 | 2,790 | 4,478 |
+| *ref.* persistência | 2,975 | 4,842 | 2,975 | 4,842 |
+
+**Leitura (REV-06, confrontada com os novos resultados):**
+- **Preço R$:** removê-lo aumenta o MAE de +146% a +319%. O preço continua
+  sendo a informação dominante.
+- **Câmbio:** o efeito muda de sinal conforme o modelo e a janela. Removê-lo
+  dá +15,6% no RF 12m, −17,6% no RF 60m, −15,4% no XGB 12m e −35,1% no XGB
+  60m.
+- **Restringir às relevantes:** **piora** o holdout (RF +23%, XGB +37% em
+  relação às 54 variáveis) e **melhora** a janela de 60 meses (RF −4%,
+  XGB −8%).
+- **Contribuição das demais variáveis no holdout:** nos 12 meses, o
+  conjunto completo, que inclui clima e sensoriamento remoto, contribuiu mais
+  do que o conjunto restrito. Isso **não se repete** na janela de 60 meses.
+- **Holdout × janela de 60 meses:**
+  - no holdout, as duas árvores com as 54 variáveis têm MAE menor que ARIMA
+    e persistência, sem significância estatística;
+  - na janela de 60 meses, nenhuma configuração de árvore supera o ARIMA
+    (4,478); a melhor é RF só com preço, 6,308.
+- **Revisão das conclusões anteriores:**
+  - "sem melhoria **consistente**": continua apoiada, porque o ganho aparece
+    só no holdout, não é significativo e se inverte em 60 e 215 meses;
+  - "nenhuma árvore supera o ARIMA" e "sem ganho das variáveis climáticas e
+    de sensoriamento remoto": **deixam de valer** para o holdout e foram
+    reformuladas no artigo.
+
+### 15.7. Correlação cruzada (base corrigida)
+
+| Variável | Resultado |
+|---|---|
+| Câmbio | r de 0,894 a 0,914 (máximo no lag 5) |
+| NDVI | −0,443 no lag 0 |
+| Temperatura média | 0,195 no lag 12 |
+| Umidade do solo | −0,182 no lag 2 (n = 131, banda ±0,171) |
+| Brent | de −0,05 (lag 0) a −0,16 (lag 12) |
+| Precipitação, umidade relativa e vento | dentro da banda de ±0,127 |
+
+### 15.8. O que muda no artigo
+
+O artigo (`docs/artigo/TGSI II - Artigo - Final.docx`) foi atualizado com
+**controle de alterações** (autor "Claude"), considerando só os resultados
+desta execução:
+- resumos em português e inglês;
+- seções 4.1 a 4.5 e Quadro 1;
+- Tabelas 2, 3 e 4 e Figuras 1 a 10, substituídas pelas desta execução;
+- limitações e considerações finais.
+
+As tabelas das §9 a §12 deste documento continuam registrando a base
+anterior, como histórico.

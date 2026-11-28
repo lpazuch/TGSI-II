@@ -1,0 +1,15 @@
+==============================================================
+  TGSI II — construcao da base de modelagem
+  modo: offline (data/raw -> data/processed)
+==============================================================
+Integrando fontes e agregando por mes...
+Gerando features derivadas (lags, media movel, anomalias causais)...
+
+OK.
+  data/processed/features_monthly_modeling.csv
+  linhas: 239 | colunas: 60
+  entrada (date): 2006-04-01 -> 2026-02-01
+  alvo (target_month): 2006-05-01 -> 2026-03-01 (soy_price_brl_bag_next_month)
+  colunas com mais ausentes: [('soil_moisture_m3m3_month_anomaly', 50.21), ('soil_moisture_m3m3_lag_3', 46.44), ('soil_moisture_m3m3_lag_2', 46.03), ('soil_moisture_m3m3_lag_1', 45.61), ('soil_moisture_m3m3_rolling_mean_3', 45.61)]
+  sha256: a686e62b07f1a507ee4fa3b53c1057c940e965c8838c941ccc855d6c27c0df2a
+  manifesto salvo em: data/processed/dataset_manifest.json

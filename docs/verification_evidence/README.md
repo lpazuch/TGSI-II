@@ -26,6 +26,7 @@ existiam, e o que não existe mais está identificado.
 | `ambiente/2026-11-26_ambiente_local.txt` | versão do Python, SO e arquitetura, `pip freeze` completo | ambiente de todas as execuções do autor desde out/2026 |
 | `ambiente/2026-11-26_sha256_data_raw.txt` | SHA-256 de todos os arquivos de `data/raw/` | — |
 | `ambiente/2026-11-26_pytest.txt` | log dos 47 testes automatizados | commit das correções de 26/11 |
+| `2026-11-27_execucao_definitiva/` | **execução definitiva**: todos os resultados (CSV, JSON e figuras), manifesto da base, logs de construção, testes e experimentos, ambiente, hashes de `data/raw`, `data/processed` e dos resultados | código `2a6d8f9f566ba3ea0db7754b5ae78a42af8cd48b`; base `a686e62b07f1a507ee4fa3b53c1057c940e965c8838c941ccc855d6c27c0df2a` |
 
 ## Configurações e sementes
 
@@ -50,5 +51,5 @@ Comandos usados nas execuções:
   na documentação da época.
 - **Figuras (`.png`) das execuções:** não foram preservadas aqui. São
   regeneradas pelos scripts.
-- **Execução com a base corrigida (`a686e62b…`):** ainda não existe. Depende
-  da conferência do commit pelo orientador (REV-09).
+- **Execução com a base corrigida:** feita em 27/11/2026; ver
+  `2026-11-27_execucao_definitiva/` e `docs/methodology.md` §15.

@@ -1,0 +1,367 @@
+================================================================
+  TGSI II — UFSM | Previsao do preco mensal da soja (CEPEA/ESALQ)
+  Alvo: soy_price_brl_bag_next_month  (R$/saca, t -> t+1)
+================================================================
+
+--------------------------------------------------------------
+  1/7  Holdout final de 12 meses — ARIMA, Random Forest, XGBoost
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/holdout_12m.py
+Arquivo de entrada: <repo>/data/processed/features_monthly_modeling.csv
+Holdout: 12 meses | observacoes: 239 | features: 54
+Protocolo: walk-forward expansivo de 1 passo, reajuste mensal (ARIMA, RF e XGBoost)
+Treino inicial: 2006-04-01 -> 2025-02-01
+Origens (date): 2025-03-01 -> 2026-02-01
+
+=== Metricas (holdout 12m, alvo BRL) ===
+        model      mae     rmse     mape       r2
+random_forest 2.666973 4.093350 2.014489 0.226810
+      xgboost 2.763086 4.036116 2.090956 0.248281
+  arima_1_1_0 2.789578 3.984010 2.085035 0.267565
+
+Arquivos salvos em: results/holdout_12m
+
+--------------------------------------------------------------
+  2/7  Diagnostico de residuos do ARIMA (Ljung-Box, ACF/PACF)
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/arima_residuals.py
+Carregando: data/raw/target_soy_cepea_monthly.csv
+Série: 240 obs | 2006-04-01 → 2026-03-01
+Treino   : 204 obs | 2006-04-01 → 2023-03-01
+Validação: 24 obs | 2023-04-01 → 2025-03-01
+Holdout (2025-04-01 em diante) não é usado.
+
+Comparando especificações (AIC no treino, MAE 1 passo na validação)...
+         order  aic_train  mae_valid
+ARIMA(1, 1, 0)    1177.00      4.437
+ARIMA(0, 1, 1)    1176.87      4.356
+ARIMA(1, 1, 1)    1178.73      4.345
+ARIMA(2, 1, 0)    1178.84      4.335
+ARIMA(2, 1, 1)    1180.61      4.339
+  persistencia        NaN      5.145
+
+Ajustando ARIMA(1, 1, 0) no treino...
+
+Estatísticas dos resíduos (203 obs):
+  Média     : 0.4740
+  Desvio pad: 4.3236
+  Min / Max : -14.4637 / 18.6214
+  AIC treino: 1176.9984
+
+=== Teste de Ljung-Box (H0: resíduos são ruído branco) ===
+    6     10.9156      0.0910    SIM (p>0.05)
+   12     22.1508      0.0359    NÃO (p≤0.05)
+   18     39.2881      0.0026    NÃO (p≤0.05)
+   24     43.7953      0.0081    NÃO (p≤0.05)
+
+  Salvo: residual_analysis.json, spec_comparison.csv
+
+Gerando plots...
+  Salvo: residuals_time.png
+  Salvo: residuals_acf.png
+  Salvo: residuals_pacf.png
+  Salvo: residuals_hist.png
+
+Análise completa. Arquivos em: results/arima_residuals
+
+--------------------------------------------------------------
+  3/7  Sensibilidade do ARIMA por janela de treino
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/arima_sensitivity.py
+Carregando: data/raw/target_soy_cepea_monthly.csv
+Série: 240 obs | 2006-04-01 → 2026-03-01
+Holdout fixo: 24 meses (2024-04-01 → 2026-03-01)
+
+Testando 10 janelas de treino com ARIMA(1, 1, 0):
+  Janela   36m | treino 2021-04-01 → 2024-03-01 | MAE 12.6087 | RMSE 13.4417 | MAPE 9.16%
+  Janela   48m | treino 2020-04-01 → 2024-03-01 | MAE 12.6446 | RMSE 13.4757 | MAPE 9.19%
+  Janela   60m | treino 2019-04-01 → 2024-03-01 | MAE 12.5502 | RMSE 13.3861 | MAPE 9.12%
+  Janela   72m | treino 2018-04-01 → 2024-03-01 | MAE 12.5480 | RMSE 13.3839 | MAPE 9.12%
+  Janela   84m | treino 2017-04-01 → 2024-03-01 | MAE 12.5315 | RMSE 13.3683 | MAPE 9.10%
+  Janela   96m | treino 2016-04-01 → 2024-03-01 | MAE 12.4974 | RMSE 13.3359 | MAPE 9.08%
+  Janela  120m | treino 2014-04-01 → 2024-03-01 | MAE 12.4589 | RMSE 13.2993 | MAPE 9.05%
+  Janela  144m | treino 2012-04-01 → 2024-03-01 | MAE 12.3600 | RMSE 13.2054 | MAPE 8.98%
+  Janela  180m | treino 2009-04-01 → 2024-03-01 | MAE 12.3047 | RMSE 13.1529 | MAPE 8.94%
+  Janela  216m | treino 2006-04-01 → 2024-03-01 | MAE 12.3595 | RMSE 13.2050 | MAPE 8.98%
+
+  Salvo: sensitivity_window_results.csv
+  Salvo: sensitivity_window_results.json
+
+=== Resumo ===
+  Menor MAE: janela 180m → 12.3047
+  Maior MAE: janela 48m → 12.6446
+  Variação: 0.3399 R$/saca
+
+ window_months       mae      rmse     mape
+            36 12.608744 13.441687 9.161184
+            48 12.644553 13.475717 9.187508
+            60 12.550228 13.386088 9.118169
+            72 12.547966 13.383939 9.116506
+            84 12.531513 13.368309 9.104412
+            96 12.497433 13.335935 9.079360
+           120 12.458866 13.299305 9.051011
+           144 12.360001 13.205432 8.978340
+           180 12.304675 13.152918 8.937674
+           216 12.359510 13.204966 8.977979
+
+Gerando plot...
+  Salvo: sensitivity_window_mae.png
+
+Análise completa. Arquivos em: results/arima_sensitivity
+
+--------------------------------------------------------------
+  4/7  Correlacao cruzada — features x alvo
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/cross_correlation.py
+Carregando: data/processed/features_monthly_modeling.csv
+Observações (soy_price_brl_bag_next_month): 239
+Período: 2006-04-01 → 2026-02-01
+
+Grupo: Câmbio e Petróleo
+  Salvo: ccf_cambio_e_petroleo.png
+
+Grupo: Clima
+  Salvo: ccf_clima.png
+
+Grupo: Sensoriamento Remoto
+  Salvo: ccf_sensoriamento_remoto.png
+
+=== Resumo: melhor lag por variável ===
+Feature                     Lag*    Corr*   Signif?
+----------------------------------------------------
+usd_brl                        5   0.9144       SIM
+ndvi                           0  -0.4434       SIM
+temperature_mean_c            12   0.1952       SIM
+soil_moisture_m3m3             2  -0.1819       SIM
+brent_usd_bbl                 12  -0.1637       SIM
+relative_humidity_pct         12  -0.1146       NÃO
+precipitation_mm              12  -0.0823       NÃO
+wind_speed_ms                 12   0.0265       NÃO
+
+  Aviso: banda de confianca calculada com N de pares validos por variavel (1.96/sqrt(N)). Em series temporais autocorrelacionadas (caso desta serie mensal), essa banda e' apenas uma referencia visual — NAO deve ser lida como teste de significancia estatistica conclusivo. Ver docs/methodology.md.
+
+  Salvo: ccf_summary.csv
+  Salvo: ccf_results.json
+
+Análise completa. Arquivos em: results/cross_correlation
+
+--------------------------------------------------------------
+  5/7  Periodo de choque 2020-2022 — walk-forward, todos os modelos
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/shock_period_analysis.py
+Carregando: data/processed/features_monthly_modeling.csv
+Observações: 239 | entrada 2006-04-01 → 2026-02-01
+Período de choque (por target_month): 2020-01-01 → 2022-12-01
+Treino mínimo: 24 meses → previsões a partir do mês previsto 2008-05-01
+Features para ML: 54 colunas
+
+Walk-forward — naive_last_value...
+Walk-forward — ARIMA(1,1,0)... (pode levar alguns instantes)
+Walk-forward — Random Forest...
+Walk-forward — XGBoost...
+
+  Salvo: shock_period_walkforward.csv (215 linhas)
+
+Modelo               Período                       N      MAE     RMSE   MAPE%
+------------------------------------------------------------------------------
+Persistência         Pré-choque (< 2020)         140   2.5447   3.3852    3.80
+Persistência         Choque (2020–2022)           36   6.2706   7.9707    4.06
+Persistência         Pós-choque (≥ 2023)          39   4.5924   6.2646    3.34
+Persistência         Total                       215   3.5400   5.0218    3.76
+
+ARIMA(1,1,0)         Pré-choque (< 2020)         140   2.4484   3.2603    3.68
+ARIMA(1,1,0)         Choque (2020–2022)           36   6.2355   7.9588    3.99
+ARIMA(1,1,0)         Pós-choque (≥ 2023)          39   4.0121   5.7943    2.91
+ARIMA(1,1,0)         Total                       215   3.3662   4.8599    3.59
+
+Random Forest        Pré-choque (< 2020)         140   3.6436   5.1251    5.46
+Random Forest        Choque (2020–2022)           36  15.1277  18.3980    9.55
+Random Forest        Pós-choque (≥ 2023)          39   5.6954   8.7973    4.10
+Random Forest        Total                       215   5.9387   9.3712    5.90
+
+XGBoost              Pré-choque (< 2020)         140   3.4080   4.4775    5.13
+XGBoost              Choque (2020–2022)           36  18.2201  22.0627   11.16
+XGBoost              Pós-choque (≥ 2023)          39   6.1215   9.2150    4.39
+XGBoost              Total                       215   6.3804  10.4863    6.00
+
+  Salvo: shock_period_metrics.json
+  Salvo: shock_period_metrics.csv
+
+Gerando plots...
+  Salvo: shock_period_errors.png
+  Salvo: shock_period_forecast.png
+  Salvo: shock_period_mae_bars.png
+  Persistência: MAE choque é 2.46× o MAE pré-choque
+  ARIMA(1,1,0): MAE choque é 2.55× o MAE pré-choque
+  Random Forest: MAE choque é 4.15× o MAE pré-choque
+  XGBoost: MAE choque é 5.35× o MAE pré-choque
+
+Análise completa. Arquivos em: results/shock_period
+
+--------------------------------------------------------------
+  6/7  Selecao de variaveis (permutacao) + ablacao — Random Forest e XGBoost
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/ablation.py
+Selecao: treino date 2006-04-01 -> 2019-02-01 (155) | validacao date 2019-03-01 -> 2021-02-01 (24)
+
+  random_forest: MAE base na validacao = 31.321
+           family  n_features  delta_mae_mean  delta_mae_std  selected
+        preco_brl           1          0.5294         0.1503      True
+           cambio           6          0.0676         0.0188      True
+     umidade_solo           6          0.0652         0.0649     False
+     precipitacao           6          0.0245         0.0171     False
+  temperatura_max           1          0.0062         0.0251     False
+            vento           5          0.0012         0.0135     False
+       calendario           4          0.0006         0.0018     False
+            brent           6         -0.0034         0.0064     False
+        preco_usd           1         -0.0123         0.0035     False
+temperatura_media           6         -0.0282         0.0520     False
+  temperatura_min           1         -0.2101         0.1172     False
+ umidade_relativa           5         -0.2869         0.1887     False
+             ndvi           6         -0.5477         0.3490     False
+
+  xgboost: MAE base na validacao = 30.284
+           family  n_features  delta_mae_mean  delta_mae_std  selected
+        preco_brl           1          0.9300         0.1875      True
+           cambio           6          0.0886         0.0280      True
+        preco_usd           1          0.0496         0.0292     False
+       calendario           4          0.0240         0.0148     False
+            vento           5          0.0192         0.0368     False
+  temperatura_max           1          0.0001         0.0172     False
+     precipitacao           6         -0.0134         0.0383     False
+            brent           6         -0.0419         0.0228     False
+temperatura_media           6         -0.0635         0.0622     False
+  temperatura_min           1         -0.0994         0.1162     False
+     umidade_solo           6         -0.1381         0.0743     False
+ umidade_relativa           5         -0.2183         0.1247     False
+             ndvi           6         -0.2198         0.1561     False
+
+=== Janela holdout_12m: 12 origens | alvo 2025-04-01 -> 2026-03-01 ===
+  random_forest  todas_54                 (54) MAE 2.6670
+  random_forest  relevantes               ( 7) MAE 3.2868
+  random_forest  sem_preco_brl            ( 6) MAE 11.1126
+  random_forest  sem_cambio               ( 1) MAE 3.7980
+  xgboost        todas_54                 (54) MAE 2.7631
+  xgboost        relevantes               ( 7) MAE 3.7825
+  xgboost        sem_preco_brl            ( 6) MAE 15.8623
+  xgboost        sem_cambio               ( 1) MAE 3.1989
+
+=== Janela estendida_60m: 60 origens | alvo 2021-04-01 -> 2026-03-01 ===
+  random_forest  todas_54                 (54) MAE 8.0036
+  random_forest  relevantes               ( 7) MAE 7.6589
+  random_forest  sem_preco_brl            ( 6) MAE 19.1145
+  random_forest  sem_cambio               ( 1) MAE 6.3077
+  xgboost        todas_54                 (54) MAE 10.6487
+  xgboost        relevantes               ( 7) MAE 9.7740
+  xgboost        sem_preco_brl            ( 6) MAE 24.0122
+  xgboost        sem_cambio               ( 1) MAE 6.3468
+
+Familias relevantes: {'random_forest': ['preco_brl', 'cambio'], 'xgboost': ['preco_brl', 'cambio']}
+
+       window         model        config  n_features    mae  delta_mae_pct
+  holdout_12m  persistencia    referencia           0  2.975            NaN
+  holdout_12m   arima_1_1_0    referencia           0  2.790            NaN
+  holdout_12m random_forest      todas_54          54  2.667        -18.857
+  holdout_12m random_forest    relevantes           7  3.287          0.000
+  holdout_12m random_forest sem_preco_brl           6 11.113        238.100
+  holdout_12m random_forest    sem_cambio           1  3.798         15.556
+  holdout_12m       xgboost      todas_54          54  2.763        -26.951
+  holdout_12m       xgboost    relevantes           7  3.782          0.000
+  holdout_12m       xgboost sem_preco_brl           6 15.862        319.360
+  holdout_12m       xgboost    sem_cambio           1  3.199        -15.429
+estendida_60m  persistencia    referencia           0  4.842            NaN
+estendida_60m   arima_1_1_0    referencia           0  4.478            NaN
+estendida_60m random_forest      todas_54          54  8.004          4.500
+estendida_60m random_forest    relevantes           7  7.659          0.000
+estendida_60m random_forest sem_preco_brl           6 19.114        149.571
+estendida_60m random_forest    sem_cambio           1  6.308        -17.643
+estendida_60m       xgboost      todas_54          54 10.649          8.949
+estendida_60m       xgboost    relevantes           7  9.774          0.000
+estendida_60m       xgboost sem_preco_brl           6 24.012        145.674
+estendida_60m       xgboost    sem_cambio           1  6.347        -35.065
+
+Arquivos salvos em: results/ablation
+
+--------------------------------------------------------------
+  7/7  Teste de Diebold-Mariano — comparacao de acuracia entre modelos
+--------------------------------------------------------------
+$ PYTHONPATH=src python <repo>/experiments/diebold_mariano.py
+Perda absoluta (DM com correcao HLN; DM* < 0 => primeiro modelo mais preciso)
+               sample                           par   n  loss_a  loss_b  dm_hln  p_value  dm_hln_nw  p_value_nw
+          holdout_12m  ARIMA(1,1,0) vs Persistência  12  2.7896  2.9747 -0.5356   0.6029    -0.8419      0.4178
+          holdout_12m ARIMA(1,1,0) vs Random Forest  12  2.7896  2.6670  0.1282   0.9003     0.1904      0.8524
+          holdout_12m       ARIMA(1,1,0) vs XGBoost  12  2.7896  2.7631  0.0373   0.9709     0.0462      0.9639
+          holdout_12m Persistência vs Random Forest  12  2.9747  2.6670  0.4199   0.6826     0.5844      0.5708
+          holdout_12m       Persistência vs XGBoost  12  2.9747  2.7631  0.4279   0.6770     0.4976      0.6286
+          holdout_12m      Random Forest vs XGBoost  12  2.6670  2.7631 -0.2532   0.8048    -0.3035      0.7672
+      walkforward_216  ARIMA(1,1,0) vs Persistência 215  3.3662  3.5400 -1.6671   0.0970    -1.6993      0.0907
+      walkforward_216 ARIMA(1,1,0) vs Random Forest 215  3.3662  5.9387 -5.9668   0.0000    -3.9864      0.0001
+      walkforward_216       ARIMA(1,1,0) vs XGBoost 215  3.3662  6.3804 -6.0454   0.0000    -3.6531      0.0003
+      walkforward_216 Persistência vs Random Forest 215  3.5400  5.9387 -6.0380   0.0000    -3.7704      0.0002
+      walkforward_216       Persistência vs XGBoost 215  3.5400  6.3804 -5.8666   0.0000    -3.3917      0.0008
+      walkforward_216      Random Forest vs XGBoost 215  5.9387  6.3804 -1.6212   0.1064    -1.0504      0.2947
+walkforward_pre_shock  ARIMA(1,1,0) vs Persistência 140  2.4484  2.5447 -1.0562   0.2927    -1.1824      0.2391
+walkforward_pre_shock ARIMA(1,1,0) vs Random Forest 140  2.4484  3.6436 -4.0191   0.0001    -3.1081      0.0023
+walkforward_pre_shock       ARIMA(1,1,0) vs XGBoost 140  2.4484  3.4080 -3.8849   0.0002    -3.3208      0.0011
+walkforward_pre_shock Persistência vs Random Forest 140  2.5447  3.6436 -4.1878   0.0000    -3.1718      0.0019
+walkforward_pre_shock       Persistência vs XGBoost 140  2.5447  3.4080 -3.9382   0.0001    -3.3160      0.0012
+walkforward_pre_shock      Random Forest vs XGBoost 140  3.6436  3.4080  1.4013   0.1633     1.0276      0.3059
+    walkforward_shock  ARIMA(1,1,0) vs Persistência  36  6.2355  6.2706 -0.0833   0.9341    -0.0749      0.9407
+    walkforward_shock ARIMA(1,1,0) vs Random Forest  36  6.2355 15.1277 -5.1492   0.0000    -4.4904      0.0001
+    walkforward_shock       ARIMA(1,1,0) vs XGBoost  36  6.2355 18.2201 -5.6723   0.0000    -4.3876      0.0001
+    walkforward_shock Persistência vs Random Forest  36  6.2706 15.1277 -5.4925   0.0000    -4.4495      0.0001
+    walkforward_shock       Persistência vs XGBoost  36  6.2706 18.2201 -5.6845   0.0000    -4.1460      0.0002
+    walkforward_shock      Random Forest vs XGBoost  36 15.1277 18.2201 -2.3171   0.0265    -1.5524      0.1296
+walkforward_pos_shock  ARIMA(1,1,0) vs Persistência  39  4.0121  4.5924 -2.1608   0.0371    -2.4700      0.0181
+walkforward_pos_shock ARIMA(1,1,0) vs Random Forest  39  4.0121  5.6954 -1.7704   0.0847    -1.4252      0.1623
+walkforward_pos_shock       ARIMA(1,1,0) vs XGBoost  39  4.0121  6.1215 -2.4417   0.0194    -1.7981      0.0801
+walkforward_pos_shock Persistência vs Random Forest  39  4.5924  5.6954 -1.4640   0.1514    -1.1363      0.2629
+walkforward_pos_shock       Persistência vs XGBoost  39  4.5924  6.1215 -2.2563   0.0299    -1.5718      0.1243
+walkforward_pos_shock      Random Forest vs XGBoost  39  5.6954  6.1215 -0.9419   0.3522    -1.0587      0.2964
+
+Perda quadratica
+               sample                           par   n  dm_hln  p_value
+          holdout_12m  ARIMA(1,1,0) vs Persistência  12 -0.0000   1.0000
+          holdout_12m ARIMA(1,1,0) vs Random Forest  12 -0.0940   0.9268
+          holdout_12m       ARIMA(1,1,0) vs XGBoost  12 -0.0617   0.9519
+          holdout_12m Persistência vs Random Forest  12 -0.1177   0.9084
+          holdout_12m       Persistência vs XGBoost  12 -0.0844   0.9342
+          holdout_12m      Random Forest vs XGBoost  12  0.1585   0.8769
+      walkforward_216  ARIMA(1,1,0) vs Persistência 215 -0.9206   0.3583
+      walkforward_216 ARIMA(1,1,0) vs Random Forest 215 -5.0329   0.0000
+      walkforward_216       ARIMA(1,1,0) vs XGBoost 215 -4.6625   0.0000
+      walkforward_216 Persistência vs Random Forest 215 -5.1528   0.0000
+      walkforward_216       Persistência vs XGBoost 215 -4.6291   0.0000
+      walkforward_216      Random Forest vs XGBoost 215 -1.8097   0.0718
+walkforward_pre_shock  ARIMA(1,1,0) vs Persistência 140 -0.9819   0.3279
+walkforward_pre_shock ARIMA(1,1,0) vs Random Forest 140 -3.1856   0.0018
+walkforward_pre_shock       ARIMA(1,1,0) vs XGBoost 140 -3.3562   0.0010
+walkforward_pre_shock Persistência vs Random Forest 140 -3.3181   0.0012
+walkforward_pre_shock       Persistência vs XGBoost 140 -3.6325   0.0004
+walkforward_pre_shock      Random Forest vs XGBoost 140  2.0740   0.0399
+    walkforward_shock  ARIMA(1,1,0) vs Persistência  36 -0.0207   0.9836
+    walkforward_shock ARIMA(1,1,0) vs Random Forest  36 -4.7016   0.0000
+    walkforward_shock       ARIMA(1,1,0) vs XGBoost  36 -4.7647   0.0000
+    walkforward_shock Persistência vs Random Forest  36 -4.9648   0.0000
+    walkforward_shock       Persistência vs XGBoost  36 -4.8078   0.0000
+    walkforward_shock      Random Forest vs XGBoost  36 -2.1643   0.0373
+walkforward_pos_shock  ARIMA(1,1,0) vs Persistência  39 -1.6178   0.1140
+walkforward_pos_shock ARIMA(1,1,0) vs Random Forest  39 -1.9418   0.0596
+walkforward_pos_shock       ARIMA(1,1,0) vs XGBoost  39 -2.3474   0.0242
+walkforward_pos_shock Persistência vs Random Forest  39 -1.9411   0.0597
+walkforward_pos_shock       Persistência vs XGBoost  39 -2.3686   0.0230
+walkforward_pos_shock      Random Forest vs XGBoost  39 -0.8887   0.3798
+
+Arquivos salvos em: results/diebold_mariano
+
+================================================================
+  Concluido. Resultados em:
+================================================================
+  [OK ] Holdout 12m            results/holdout_12m/
+  [OK ] Residuos ARIMA         results/arima_residuals/
+  [OK ] Sensibilidade ARIMA    results/arima_sensitivity/
+  [OK ] Correlacao cruzada     results/cross_correlation/
+  [OK ] Periodo de choque      results/shock_period/
+  [OK ] Selecao + ablacao      results/ablation/
+  [OK ] Diebold-Mariano        results/diebold_mariano/
+

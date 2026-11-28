@@ -1,0 +1,9 @@
+feature,label,n_obs,best_lag,best_corr,conf_95,significant
+usd_brl,Câmbio USD/BRL,239,5,0.9144,0.126782,True
+ndvi,NDVI,238,0,-0.443402,0.127048,True
+temperature_mean_c,Temperatura média (°C),238,12,0.195185,0.127048,True
+soil_moisture_m3m3,Umidade do solo (m³/m³),131,2,-0.181894,0.171246,True
+brent_usd_bbl,Petróleo Brent (USD/bbl),238,12,-0.163668,0.127048,True
+relative_humidity_pct,Umidade relativa (%),238,12,-0.114627,0.127048,False
+precipitation_mm,Precipitação (mm),238,12,-0.082262,0.127048,False
+wind_speed_ms,Velocidade do vento (m/s),238,12,0.02648,0.127048,False

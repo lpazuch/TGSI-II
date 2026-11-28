@@ -39,8 +39,10 @@ Detalhes de origem, frequência, transformação e unidade de cada variável:
 > **Regra de disponibilidade (26/11/2026):** a linha do mês t só contém
 > dados publicados até o fim de t (NDVI pelo fim da composição + 16 dias;
 > Brent + 10 dias; NASA POWER e SMAP + 3 dias). Ver
-> `src/tgsi_pipeline/availability.py` e `docs/methodology.md` §14. Os
-> resultados descritos abaixo ainda são os da base anterior a essa correção.
+> `src/tgsi_pipeline/availability.py` e `docs/methodology.md` §14. As
+> latências são estimativas de disponibilidade, não limites máximos
+> comprovados. Resultados definitivos com a base corrigida: §15 e a seção
+> "Execução definitiva" abaixo.
 > Os dados do CEPEA são licenciados sob **CC BY-NC 4.0** (atribuição, uso não
 > comercial): ver [`data/raw/LICENSE-CEPEA.md`](data/raw/LICENSE-CEPEA.md).
 > `data/interim/` e `data/processed/` são **gerados** pelo pipeline e não são
@@ -104,7 +106,11 @@ colunas de anomalia (que foram corrigidas — ver abaixo).
   nas 216 previsões do walk-forward (215 após a exclusão de abr/2026), ARIMA e
   persistência são significativamente mais precisos que RF/XGBoost (p < 0,001),
   sem diferença significativa entre si (p = 0,11). Ver `docs/methodology.md`
-  §11 e §14.7.
+  §11 e §14.7. **Execução definitiva (27/11/2026, base corrigida):** holdout
+  sem diferença significativa (p ≥ 0,60); nas 215 previsões, ARIMA e
+  persistência são significativamente mais precisos que RF/XGBoost
+  (p < 0,001, robusto a Newey-West e Bonferroni), sem diferença significativa
+  entre si (p = 0,097). Ver §15.5.
 Regra: **passado → treino, futuro → teste**. Sem k-fold aleatório.
 Transformações que aprendem parâmetros (imputação, anomalias) respeitam a
 ordem temporal. Detalhes: **[`docs/methodology.md`](docs/methodology.md)**.
@@ -203,8 +209,26 @@ tgsi-ii/
 |---|---|---|
 | 18 | Random Forest e XGBoost passaram a ser **re-treinados a cada mês** do holdout, como o ARIMA: os três usam o mesmo walk-forward expansivo de 1 passo, nas mesmas 12 origens. Origens registradas em `holdout_12m_origins.csv` | `experiments/holdout_12m.py`, `tests/test_holdout_protocol.py`, `docs/methodology.md` §3 e §9 |
 
+### Execução definitiva (27/11/2026)
+
+Código: commit `2a6d8f9f566ba3ea0db7754b5ae78a42af8cd48b` (aprovação
+metodológica). Base: SHA-256
+`a686e62b07f1a507ee4fa3b53c1057c940e965c8838c941ccc855d6c27c0df2a` (239 × 60).
+Evidências: `docs/verification_evidence/2026-11-27_execucao_definitiva/`.
+Holdout (12 origens, alvos abr/2025 → mar/2026):
+
+| Modelo | MAE | RMSE | MAPE (%) | R² |
+|---|---|---|---|---|
+| Random Forest | 2,6670 | 4,0933 | 2,0145 | 0,2268 |
+| XGBoost | 2,7631 | 4,0361 | 2,0910 | 0,2483 |
+| ARIMA(1,1,0) | 2,7896 | 3,9840 | 2,0850 | 0,2676 |
+| Persistência ingênua (referência) | 2,9747 | 3,9840 | 2,2283 | 0,2676 |
+
+Nenhuma diferença do holdout é estatisticamente significativa (§15.5).
+
+**Histórico — base anterior** (com abr/2026, sem a regra de disponibilidade).
 Resultado do holdout (12 origens, walk-forward expansivo, alvo BRL — execução
-de 09/11/2026, a mesma usada no artigo final; ver `docs/methodology.md` §9):
+de 09/11/2026; ver `docs/methodology.md` §9):
 | Modelo | MAE | RMSE | MAPE (%) | R² |
 |---|---|---|---|---|
 | ARIMA(1,1,0) | 2,8955 | 4,0172 | 2,1694 | 0,3673 |
