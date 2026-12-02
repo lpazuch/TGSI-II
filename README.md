@@ -215,6 +215,10 @@ Código: commit `2a6d8f9f566ba3ea0db7754b5ae78a42af8cd48b` (aprovação
 metodológica). Base: SHA-256
 `a686e62b07f1a507ee4fa3b53c1057c940e965c8838c941ccc855d6c27c0df2a` (239 × 60).
 Evidências: `docs/verification_evidence/2026-11-27_execucao_definitiva/`.
+Confirmação em 02/12/2026: execução refeita do zero no commit consolidado
+`3ce2021`, em clone novo e ambiente virtual novo. A base saiu com o mesmo hash, os
+47 testes passaram e os resultados coincidem com os de 27/11 em todas as casas
+publicadas (`docs/verification_evidence/2026-12-02_confirmacao_commit_final/`).
 Holdout (12 origens, alvos abr/2025 → mar/2026):
 
 | Modelo | MAE | RMSE | MAPE (%) | R² |

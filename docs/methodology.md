@@ -1260,3 +1260,27 @@ desta execução:
 
 As tabelas das §9 a §12 deste documento continuam registrando a base
 anterior, como histórico.
+
+---
+## 16. Confirmação no commit consolidado (02/12/2026)
+
+A pedido do orientador, toda a execução foi refeita do zero sobre a versão
+consolidada (`3ce202190fe34350b058b1a78064281c6ac33695`): clone novo do GitHub,
+ambiente virtual novo criado conforme o README, base reconstruída a partir de
+`data/raw/`, testes e todos os experimentos. Nada no protocolo, nos
+hiperparâmetros, nas sementes ou na base foi alterado. O código é o mesmo de
+`2a6d8f9`.
+
+- **Base:** 239 × 60 (54 variáveis explicativas), entradas de abr/2006 a
+  fev/2026, alvos de mai/2006 a mar/2026, SHA-256 `a686e62b…`, igual à de 27/11.
+- **Testes:** 47 de 47 aprovados.
+- **Resultados:** 24 dos 32 arquivos são idênticos byte a byte aos de 27/11.
+  Nos outros 8, a diferença máxima é de 2,2 × 10⁻¹³ e vem do último bit das
+  previsões do Random Forest, cuja soma em paralelo (`n_jobs=-1`) pode ocorrer
+  em ordem diferente. Nenhuma casa decimal publicada muda.
+- **Artigo:** os 76 números das Tabelas 2, 3 e 4 e das Seções 4.4 e 4.5
+  conferem com esta rodada.
+
+Evidências: `docs/verification_evidence/2026-12-02_confirmacao_commit_final/`.
+Síntese dos itens REV-01 a REV-10: `docs/verification_evidence/sintese_REV-01_a_REV-10.md`.
+

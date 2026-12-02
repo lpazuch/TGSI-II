@@ -27,6 +27,8 @@ existiam, e o que não existe mais está identificado.
 | `ambiente/2026-11-26_sha256_data_raw.txt` | SHA-256 de todos os arquivos de `data/raw/` | — |
 | `ambiente/2026-11-26_pytest.txt` | log dos 47 testes automatizados | commit das correções de 26/11 |
 | `2026-11-27_execucao_definitiva/` | **execução definitiva**: todos os resultados (CSV, JSON e figuras), manifesto da base, logs de construção, testes e experimentos, ambiente, hashes de `data/raw`, `data/processed` e dos resultados | código `2a6d8f9f566ba3ea0db7754b5ae78a42af8cd48b`; base `a686e62b07f1a507ee4fa3b53c1057c940e965c8838c941ccc855d6c27c0df2a` |
+| `2026-12-02_confirmacao_commit_final/` | **confirmação**: execução refeita do zero em clone novo e ambiente virtual novo; logs, ambiente, hashes, resultados, comparação com 27/11 e conferência com o artigo | código `3ce202190fe34350b058b1a78064281c6ac33695` (mesmo código de `2a6d8f9`); base `a686e62b…` |
+| `sintese_REV-01_a_REV-10.md` | situação de cada item da revisão, com arquivos e evidências | — |
 
 ## Configurações e sementes
 

@@ -1,0 +1,77 @@
+item,artigo,confirmacao_02_12,confere
+"Tabela 2 – ARIMA(1,1,0) – MAE","2,790","2,790",True
+"Tabela 2 – ARIMA(1,1,0) – RMSE","3,984","3,984",True
+"Tabela 2 – ARIMA(1,1,0) – MAPE","2,085","2,085",True
+"Tabela 2 – ARIMA(1,1,0) – R2","0,268","0,268",True
+Tabela 2 – Persistência – MAE,"2,975","2,975",True
+Tabela 2 – Persistência – RMSE,"3,984","3,984",True
+Tabela 2 – Persistência – MAPE,"2,228","2,228",True
+Tabela 2 – Persistência – R2,"0,268","0,268",True
+Tabela 2 – Random Forest – MAE,"2,667","2,667",True
+Tabela 2 – Random Forest – RMSE,"4,093","4,093",True
+Tabela 2 – Random Forest – MAPE,"2,014","2,014",True
+Tabela 2 – Random Forest – R2,"0,227","0,227",True
+Tabela 2 – XGBoost – MAE,"2,763","2,763",True
+Tabela 2 – XGBoost – RMSE,"4,036","4,036",True
+Tabela 2 – XGBoost – MAPE,"2,091","2,091",True
+Tabela 2 – XGBoost – R2,"0,248","0,248",True
+Seção 4.4 – MAE arima_1_1_0 pre_shock,"2,448","2,448",True
+Seção 4.4 – MAE arima_1_1_0 shock,"6,236","6,236",True
+Seção 4.4 – MAE arima_1_1_0 pos_shock,"4,012","4,012",True
+Seção 4.4 – MAE naive_last_value pre_shock,"2,545","2,545",True
+Seção 4.4 – MAE naive_last_value shock,"6,271","6,271",True
+Seção 4.4 – MAE naive_last_value pos_shock,"4,592","4,592",True
+Seção 4.4 – MAE random_forest pre_shock,"3,644","3,644",True
+Seção 4.4 – MAE random_forest shock,"15,128","15,128",True
+Seção 4.4 – MAE random_forest pos_shock,"5,695","5,695",True
+Seção 4.4 – MAE xgboost pre_shock,"3,408","3,408",True
+Seção 4.4 – MAE xgboost shock,"18,220","18,220",True
+Seção 4.4 – MAE xgboost pos_shock,"6,121","6,121",True
+Tabela 3 – arima_1_1_0 × persistencia – DM* holdout_12m,"−0,54","−0,54",True
+Tabela 3 – arima_1_1_0 × persistencia – p holdout_12m,"0,603","0,603",True
+Tabela 3 – arima_1_1_0 × persistencia – DM* walkforward_216,"−1,67","−1,67",True
+Tabela 3 – arima_1_1_0 × persistencia – p walkforward_216,"0,097","0,097",True
+Tabela 3 – arima_1_1_0 × random_forest – DM* holdout_12m,"0,13","0,13",True
+Tabela 3 – arima_1_1_0 × random_forest – p holdout_12m,"0,900","0,900",True
+Tabela 3 – arima_1_1_0 × random_forest – DM* walkforward_216,"−5,97","−5,97",True
+Tabela 3 – arima_1_1_0 × random_forest – p walkforward_216,"<0,001",9.92e-09,True
+Tabela 3 – arima_1_1_0 × xgboost – DM* holdout_12m,"0,04","0,04",True
+Tabela 3 – arima_1_1_0 × xgboost – p holdout_12m,"0,971","0,971",True
+Tabela 3 – arima_1_1_0 × xgboost – DM* walkforward_216,"−6,05","−6,05",True
+Tabela 3 – arima_1_1_0 × xgboost – p walkforward_216,"<0,001",6.55e-09,True
+Tabela 3 – persistencia × random_forest – DM* holdout_12m,"0,42","0,42",True
+Tabela 3 – persistencia × random_forest – p holdout_12m,"0,683","0,683",True
+Tabela 3 – persistencia × random_forest – DM* walkforward_216,"−6,04","−6,04",True
+Tabela 3 – persistencia × random_forest – p walkforward_216,"<0,001",6.81e-09,True
+Tabela 3 – persistencia × xgboost – DM* holdout_12m,"0,43","0,43",True
+Tabela 3 – persistencia × xgboost – p holdout_12m,"0,677","0,677",True
+Tabela 3 – persistencia × xgboost – DM* walkforward_216,"−5,87","−5,87",True
+Tabela 3 – persistencia × xgboost – p walkforward_216,"<0,001",1.67e-08,True
+Tabela 3 – random_forest × xgboost – DM* holdout_12m,"−0,25","−0,25",True
+Tabela 3 – random_forest × xgboost – p holdout_12m,"0,805","0,805",True
+Tabela 3 – random_forest × xgboost – DM* walkforward_216,"−1,62","−1,62",True
+Tabela 3 – random_forest × xgboost – p walkforward_216,"0,106","0,106",True
+Tabela 4 – random_forest todas_54 – holdout_12m,"2,667","2,667",True
+Tabela 4 – random_forest todas_54 – estendida_60m,"8,004","8,004",True
+Tabela 4 – random_forest relevantes – holdout_12m,"3,287","3,287",True
+Tabela 4 – random_forest relevantes – estendida_60m,"7,659","7,659",True
+Tabela 4 – random_forest sem_preco_brl – holdout_12m,"11,113","11,113",True
+Tabela 4 – random_forest sem_preco_brl – estendida_60m,"19,114","19,114",True
+Tabela 4 – random_forest sem_cambio – holdout_12m,"3,798","3,798",True
+Tabela 4 – random_forest sem_cambio – estendida_60m,"6,308","6,308",True
+Tabela 4 – xgboost todas_54 – holdout_12m,"2,763","2,763",True
+Tabela 4 – xgboost todas_54 – estendida_60m,"10,649","10,649",True
+Tabela 4 – xgboost relevantes – holdout_12m,"3,782","3,782",True
+Tabela 4 – xgboost relevantes – estendida_60m,"9,774","9,774",True
+Tabela 4 – xgboost sem_preco_brl – holdout_12m,"15,862","15,862",True
+Tabela 4 – xgboost sem_preco_brl – estendida_60m,"24,012","24,012",True
+Tabela 4 – xgboost sem_cambio – holdout_12m,"3,199","3,199",True
+Tabela 4 – xgboost sem_cambio – estendida_60m,"6,347","6,347",True
+Tabela 4 – arima_1_1_0 referencia – holdout_12m,"2,790","2,790",True
+Tabela 4 – arima_1_1_0 referencia – estendida_60m,"4,478","4,478",True
+Tabela 4 – persistencia referencia – holdout_12m,"2,975","2,975",True
+Tabela 4 – persistencia referencia – estendida_60m,"4,842","4,842",True
+Seção 4.5 – importância random_forest preco_brl,"0,53","0,53",True
+Seção 4.5 – importância xgboost preco_brl,"0,93","0,93",True
+Seção 4.5 – importância random_forest cambio,"0,068","0,068",True
+Seção 4.5 – importância xgboost cambio,"0,089","0,089",True
